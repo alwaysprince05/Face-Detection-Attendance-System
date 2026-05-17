@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-8 max-w-7xl mx-auto">
+    
+    <!-- Header Area -->
+    <div class="flex justify-between items-end">
+        <div>
+            <h2 class="text-4xl font-bold text-white mb-2 tracking-tight">System Overview</h2>
+            <p class="text-slate-400">Real-time attendance tracking via facial recognition engine.</p>
+        </div>
+        <div class="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div>
+            <span class="text-emerald-400 text-sm font-semibold tracking-wide">SYSTEM ACTIVE</span>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-panel p-6 rounded-2xl flex items-center gap-5 border-l-4 border-sky-400 group hover:bg-white/[0.02] transition-colors">
+            <div class="h-14 w-14 rounded-2xl bg-sky-500/10 flex items-center justify-center text-sky-400 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <h4 class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Total Users</h4>
+                <p class="text-3xl font-bold text-white font-mono" id="totalUsersStat">-</p>
+            </div>
+        </div>
+        <div class="glass-panel p-6 rounded-2xl flex items-center gap-5 border-l-4 border-emerald-400 group hover:bg-white/[0.02] transition-colors">
+            <div class="h-14 w-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-user-check"></i></div>
+            <div>
+                <h4 class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Present Today</h4>
+                <p class="text-3xl font-bold text-white font-mono" id="presentTodayStat">-</p>
+            </div>
+        </div>
+        <div class="glass-panel p-6 rounded-2xl flex items-center gap-5 border-l-4 border-indigo-400 group hover:bg-white/[0.02] transition-colors">
+            <div class="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-2xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-microchip"></i></div>
+            <div>
+                <h4 class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Engine Load</h4>
+                <p class="text-2xl font-bold text-white mt-1">Optimal</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[600px]">
+        
+        <!-- Live Camera Feed -->
+        <div class="lg:col-span-2 glass-panel rounded-2xl overflow-hidden flex flex-col relative group">
+            <div class="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex justify-between items-center z-10">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-video text-sky-400"></i>
+                    <h3 class="font-semibold text-slate-200">Live Recognition Matrix</h3>
+                </div>
+                <div class="text-xs font-mono text-slate-400 px-2 py-1 bg-black/30 rounded border border-white/5" id="clock">--:--:--</div>
+            </div>
+            <div class="flex-1 bg-black relative overflow-hidden">
+                <img src="/video_feed" alt="Camera Stream" class="w-full h-full object-cover opacity-90 transition-opacity group-hover:opacity-100">
+                <!-- Futuristic Scanner overlay -->
+                <div class="scanner-line"></div>
+                <!-- Frame reticles -->
+                <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-white/20"></div>
+                <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white/20"></div>
+                <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white/20"></div>
+                <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white/20"></div>
+            </div>
+        </div>
+
+        <!-- Recent Logs Sidebar -->
+        <div class="glass-panel rounded-2xl overflow-hidden flex flex-col h-full">
+            <div class="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
+                <h3 class="font-semibold text-slate-200">Recent Checks</h3>
+                <span class="text-xs bg-sky-500/20 text-sky-400 px-2.5 py-1 rounded-full font-medium border border-sky-500/20" id="recordCount">0</span>
+            </div>
+            <div class="flex-1 overflow-auto p-2" id="logList">
+                <div class="h-full flex flex-col items-center justify-center text-slate-500 space-y-3">
+                    <i class="fa-solid fa-radar fa-spin text-3xl opacity-50"></i>
+                    <p class="text-sm">Scanning for faces...</p>
+                </div>
+            </div>
+            <div class="p-4 border-t border-white/5 bg-black/20 text-center">
+                <a href="/logs" class="text-sm text-sky-400 hover:text-sky-300 font-medium transition-colors">View Complete History <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update live clock
+    setInterval(() => {
+        document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+    }, 1000);
+
+    // Fetch Stats
+    async function fetchStats() {
+        try {
+            const res = await fetch('/api/stats');
+            const data = await res.json();
+            document.getElementById('totalUsersStat').innerText = data.total_users;
+            document.getElementById('presentTodayStat').innerText = data.present_today;
+        } catch(e) {}
+    }
+
+    // Fetch recent logs
+    async function updateLogs() {
+        try {
+            const res = await fetch('/api/logs');
+            const logs = await res.json();
+            
+            document.getElementById('recordCount').innerText = `${logs.length} today`;
+            
+            const logList = document.getElementById('logList');
+            if (logs.length === 0) return; // Keep loading/empty state
+
+            // Reverse to get most recent at the top, take top 8
+            const recentLogs = logs.reverse().slice(0, 8);
+            
+            logList.innerHTML = recentLogs.map(log => `
+                <div class="flex items-center justify-between p-4 mb-2 bg-white/[0.03] hover:bg-white/[0.06] rounded-xl border border-white/5 transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                            ${log.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <p class="text-white font-medium text-sm leading-tight">${log.name}</p>
+                            <p class="text-slate-400 text-xs mt-0.5 font-mono">${log.emp_id}</p>
+                        </div>
+                    </div>
+                    <div class="text-emerald-400 text-xs font-mono bg-emerald-400/10 px-2 py-1 rounded shadow-sm border border-emerald-400/20">
+                        ${log.time}
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error("Failed to fetch logs", e);
+        }
+    }
+
+    fetchStats();
+    updateLogs();
+    
+    // Auto refresh data every 3 seconds
+    setInterval(() => {
+        fetchStats();
+        updateLogs();
+    }, 3000);
+</script>
+{% endblock %}

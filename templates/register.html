@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto flex flex-col gap-8">
+    
+    <div>
+        <h2 class="text-4xl font-bold text-white mb-2 tracking-tight">Register Employee</h2>
+        <p class="text-slate-400">Add a new face to the AI model database.</p>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-8 relative overflow-hidden">
+        <!-- Background decorative element -->
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <form id="registerForm" class="flex flex-col gap-8 relative z-10" onsubmit="event.preventDefault(); submitRegistration();">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Employee Info -->
+                <div class="flex flex-col gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Full Name</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <input type="text" id="empName" required class="w-full bg-black/40 border border-slate-700/50 rounded-xl pl-11 pr-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all hover:border-slate-600 shadow-inner" placeholder="e.g. John Doe">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Employee ID</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+                                    <i class="fa-solid fa-id-badge"></i>
+                                </div>
+                                <input type="text" id="empId" required class="w-full bg-black/40 border border-slate-700/50 rounded-xl pl-11 pr-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all hover:border-slate-600 shadow-inner" placeholder="e.g. EMP001">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-2 p-5 bg-sky-500/5 rounded-xl border border-sky-500/20 text-sm text-sky-200/80 shadow-inner leading-relaxed">
+                        <p class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-info mt-0.5 text-sky-400"></i>
+                            <span>You can register the same Employee ID multiple times! The AI will combine all snapshots to create a highly accurate profile.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Camera Preview -->
+                <div class="flex flex-col gap-3">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Identity Capture</label>
+                    
+                    <div class="w-full aspect-video bg-black rounded-xl overflow-hidden relative border border-slate-700/50 shadow-inner group">
+                        <img id="videoStream" src="/video_feed" alt="Camera Stream" class="w-full h-full object-cover opacity-90 transition-opacity group-hover:opacity-100">
+                        <div class="absolute inset-0 border-2 border-transparent group-hover:border-white/10 transition-colors pointer-events-none rounded-xl"></div>
+                        <div class="scanner-line"></div>
+                    </div>
+                    
+                    <button type="button" onclick="captureSnapshot()" class="mt-2 w-full bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-white font-medium py-3 rounded-xl transition-all flex justify-center items-center gap-2 hover:shadow-lg">
+                        <i class="fa-solid fa-camera"></i> Capture Snapshot
+                    </button>
+                    
+                    <!-- Captured snapshot preview -->
+                    <canvas id="snapshotCanvas" class="hidden"></canvas>
+                    <div id="snapshotPreviewContainer" class="hidden mt-4 relative rounded-xl overflow-hidden border-2 border-emerald-500/80 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                        <img id="snapshotImg" src="" class="w-full h-auto">
+                        <div class="absolute top-3 right-3 bg-emerald-500 text-white text-xs px-2.5 py-1 rounded-md shadow-lg font-medium flex items-center gap-1.5"><i class="fa-solid fa-check"></i> Captured</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-6 mt-4 flex justify-end">
+                <button type="submit" id="submitBtn" class="btn-primary px-8 py-3.5 rounded-xl text-white font-semibold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload & Train Model
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let capturedImageBlob = null;
+
+    function captureSnapshot() {
+        fetch('/api/snapshot')
+            .then(res => res.blob())
+            .then(blob => {
+                capturedImageBlob = blob;
+                const url = URL.createObjectURL(blob);
+                document.getElementById('snapshotImg').src = url;
+                document.getElementById('snapshotPreviewContainer').classList.remove('hidden');
+                
+                // Switch focus back to register button with an animation
+                const btn = document.getElementById('submitBtn');
+                btn.classList.add('ring-2', 'ring-sky-400', 'ring-offset-2', 'ring-offset-[#0b1120]');
+                setTimeout(() => btn.classList.remove('ring-2', 'ring-sky-400', 'ring-offset-2', 'ring-offset-[#0b1120]'), 1500);
+            })
+            .catch(err => {
+                alert("Failed to capture snapshot!");
+                console.error(err);
+            });
+    }
+
+    async function submitRegistration() {
+        if (!capturedImageBlob) {
+            alert("Please capture a snapshot first!");
+            return;
+        }
+        
+        const name = document.getElementById('empName').value;
+        const empId = document.getElementById('empId').value;
+        const btn = document.getElementById('submitBtn');
+
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Synthesizing Data...`;
+
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('emp_id', empId);
+        formData.append('image', capturedImageBlob, 'snapshot.jpg');
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> Registration Complete!`;
+                btn.classList.replace('btn-primary', 'bg-emerald-500');
+                btn.style.background = '#10b981'; // Force emerald green
+                
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1500);
+            } else {
+                alert(data.error || "Registration failed.");
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Upload & Train Model`;
+            }
+        } catch (e) {
+            alert("Error connecting to server.");
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Upload & Train Model`;
+        }
+    }
+</script>
+{% endblock %}

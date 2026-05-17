@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora - Face Recognition System</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.05) 0%, transparent 50%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-sidebar {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Nav Link Active States */
+        .sidebar-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .sidebar-link:hover {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+        }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, transparent 100%);
+            color: #38bdf8;
+            border-left: 3px solid #38bdf8;
+        }
+
+        /* Primary Button Style */
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Scanner Animation */
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.9), transparent);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+            animation: scan 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            z-index: 10;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden selection:bg-sky-500/30">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-sidebar flex flex-col z-20 shadow-2xl relative">
+        <div class="p-8 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i class="fa-solid fa-fingerprint text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Aurora</h1>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-6 flex flex-col gap-2">
+            <a href="/" class="sidebar-link active flex items-center px-8 py-4 text-slate-300 font-medium">
+                <i class="fa-solid fa-chart-pie w-7 text-lg"></i>
+                Dashboard
+            </a>
+            <a href="/register" class="sidebar-link flex items-center px-8 py-4 text-slate-300 font-medium">
+                <i class="fa-solid fa-user-plus w-7 text-lg"></i>
+                Register User
+            </a>
+            <a href="/logs" class="sidebar-link flex items-center px-8 py-4 text-slate-300 font-medium">
+                <i class="fa-solid fa-clipboard-list w-7 text-lg"></i>
+                Attendance Logs
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-slate-800 text-xs text-slate-500 font-medium">
+            &copy; 2026 alwaysprince05
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto relative">
+        <!-- Ambient top glow -->
+        <div class="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-sky-500/5 to-transparent pointer-events-none"></div>
+        
+        <div class="p-8 md:p-10 relative z-10 h-full">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        // Simple script to set active nav state
+        document.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname;
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                if(link.getAttribute('href') === path) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
